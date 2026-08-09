@@ -1,0 +1,79 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Main{
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+        ArrayList<String> names = new ArrayList<>();
+        ArrayList<Double> grades = new ArrayList<>();
+
+        System.out.print("Enter number of students: ");
+        int n = sc.nextInt();
+        sc.nextLine();
+
+        for (int i = 0; i < n; i++) {
+
+            System.out.println("\nStudent " + (i + 1));
+
+            System.out.print("Enter student name: ");
+            String name = sc.nextLine();
+
+            System.out.print("Enter grade: ");
+            double grade = sc.nextDouble();
+            sc.nextLine();
+
+            names.add(name);
+            grades.add(grade);
+        }
+
+
+        double sum = 0;
+        double highest = grades.get(0);
+        double lowest = grades.get(0);
+
+        String highestStudent = names.get(0);
+        String lowestStudent = names.get(0);
+
+        for (int i = 0; i < grades.size(); i++) {
+
+            double grade = grades.get(i);
+            sum += grade;
+
+            if (grade > highest) {
+                highest = grade;
+                highestStudent = names.get(i);
+            }
+
+            if (grade < lowest) {
+                lowest = grade;
+                lowestStudent = names.get(i);
+            }
+        }
+
+        double average = sum / grades.size();
+
+
+        System.out.println("\n====================================");
+        System.out.println("       STUDENT GRADE REPORT");
+        System.out.println("====================================");
+
+        for (int i = 0; i < names.size(); i++) {
+            System.out.println(
+                    (i + 1) + ". " + names.get(i) +
+                            " - Grade: " + grades.get(i)
+            );
+        }
+
+        System.out.println("------------------------------------");
+        System.out.printf("Average Grade : %.2f%n", average);
+        System.out.println("Highest Grade : " + highest +
+                " (" + highestStudent + ")");
+        System.out.println("Lowest Grade  : " + lowest +
+                " (" + lowestStudent + ")");
+        System.out.println("====================================");
+
+        sc.close();
+    }
+}
