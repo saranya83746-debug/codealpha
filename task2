@@ -1,0 +1,700 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+
+public class HotelManagementSystem extends JFrame implements ActionListener {
+
+    // -------------------------------
+    // GUI COMPONENTS
+    // -------------------------------
+
+    JTextField nameField;
+    JTextField phoneField;
+    JTextField bookingIdField;
+
+    JComboBox<String> roomTypeBox;
+
+    JTextArea displayArea;
+
+    JButton searchButton;
+    JButton bookButton;
+    JButton cancelButton;
+    JButton viewButton;
+    JButton clearButton;
+
+    // -------------------------------
+    // FILE NAME
+    // -------------------------------
+
+    String fileName = "bookings.txt";
+
+    // -------------------------------
+    // ROOM DETAILS
+    // -------------------------------
+
+    String[] roomNumbers = {
+            "101", "102", "103",
+            "201", "202", "203",
+            "301", "302"
+    };
+
+    String[] roomTypes = {
+            "Standard", "Standard", "Standard",
+            "Deluxe", "Deluxe", "Deluxe",
+            "Suite", "Suite"
+    };
+
+    double[] roomPrices = {
+            2000, 2000, 2000,
+            3500, 3500, 3500,
+            5000, 5000
+    };
+
+    // -------------------------------
+    // CONSTRUCTOR
+    // -------------------------------
+
+    HotelManagementSystem() {
+
+        setTitle("Hotel Room Management System");
+        setSize(750, 600);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        // -------------------------------
+        // TITLE
+        // -------------------------------
+
+        JLabel title = new JLabel(
+                "HOTEL ROOM MANAGEMENT SYSTEM",
+                SwingConstants.CENTER
+        );
+
+        title.setFont(new Font("Arial", Font.BOLD, 24));
+
+        // -------------------------------
+        // CUSTOMER DETAILS PANEL
+        // -------------------------------
+
+        JPanel customerPanel = new JPanel(
+                new GridLayout(3, 2, 10, 10)
+        );
+
+        JLabel nameLabel = new JLabel("Customer Name:");
+        JLabel phoneLabel = new JLabel("Phone Number:");
+        JLabel bookingLabel = new JLabel("Booking ID:");
+
+        nameField = new JTextField();
+        phoneField = new JTextField();
+        bookingIdField = new JTextField();
+
+        customerPanel.add(nameLabel);
+        customerPanel.add(nameField);
+
+        customerPanel.add(phoneLabel);
+        customerPanel.add(phoneField);
+
+        customerPanel.add(bookingLabel);
+        customerPanel.add(bookingIdField);
+
+        // -------------------------------
+        // ROOM TYPE
+        // -------------------------------
+
+        JPanel roomPanel = new JPanel();
+
+        JLabel roomLabel = new JLabel("Room Category:");
+
+        roomTypeBox = new JComboBox<>();
+
+        roomTypeBox.addItem("Standard");
+        roomTypeBox.addItem("Deluxe");
+        roomTypeBox.addItem("Suite");
+
+        roomPanel.add(roomLabel);
+        roomPanel.add(roomTypeBox);
+
+        // -------------------------------
+        // BUTTONS
+        // -------------------------------
+
+        searchButton = new JButton("Search Rooms");
+        bookButton = new JButton("Book Room");
+        cancelButton = new JButton("Cancel Booking");
+        viewButton = new JButton("View Booking");
+        clearButton = new JButton("Clear");
+
+        searchButton.addActionListener(this);
+        bookButton.addActionListener(this);
+        cancelButton.addActionListener(this);
+        viewButton.addActionListener(this);
+        clearButton.addActionListener(this);
+
+        JPanel buttonPanel = new JPanel();
+
+        buttonPanel.add(searchButton);
+        buttonPanel.add(bookButton);
+        buttonPanel.add(cancelButton);
+        buttonPanel.add(viewButton);
+        buttonPanel.add(clearButton);
+
+        // -------------------------------
+        // DISPLAY AREA
+        // -------------------------------
+
+        displayArea = new JTextArea();
+
+        displayArea.setEditable(false);
+        displayArea.setFont(new Font("Arial", Font.PLAIN, 15));
+        displayArea.setLineWrap(true);
+
+        JScrollPane scrollPane = new JScrollPane(displayArea);
+
+        // -------------------------------
+        // TOP PANEL
+        // -------------------------------
+
+        JPanel topPanel = new JPanel(new BorderLayout());
+
+        topPanel.add(title, BorderLayout.NORTH);
+        topPanel.add(customerPanel, BorderLayout.CENTER);
+        topPanel.add(roomPanel, BorderLayout.SOUTH);
+
+        // -------------------------------
+        // ADD EVERYTHING TO FRAME
+        // -------------------------------
+
+        add(topPanel, BorderLayout.NORTH);
+        add(scrollPane, BorderLayout.CENTER);
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        setVisible(true);
+    }
+
+    // =====================================================
+    // BUTTON ACTIONS
+    // =====================================================
+
+    public void actionPerformed(ActionEvent e) {
+
+        if (e.getSource() == searchButton) {
+            searchRooms();
+        }
+
+        else if (e.getSource() == bookButton) {
+            bookRoom();
+        }
+
+        else if (e.getSource() == cancelButton) {
+            cancelBooking();
+        }
+
+        else if (e.getSource() == viewButton) {
+            viewBooking();
+        }
+
+        else if (e.getSource() == clearButton) {
+            clearFields();
+        }
+    }
+
+    // =====================================================
+    // SEARCH AVAILABLE ROOMS
+    // =====================================================
+
+    void searchRooms() {
+
+        String selectedType =
+                roomTypeBox.getSelectedItem().toString();
+
+        displayArea.setText("");
+
+        displayArea.append(
+                "AVAILABLE " + selectedType.toUpperCase()
+                        + " ROOMS\n"
+        );
+
+        displayArea.append(
+                "---------------------------------\n"
+        );
+
+        boolean found = false;
+
+        for (int i = 0; i < roomNumbers.length; i++) {
+
+            if (roomTypes[i].equals(selectedType)) {
+
+                if (!isRoomBooked(roomNumbers[i])) {
+
+                    displayArea.append(
+                            "Room Number: " + roomNumbers[i]
+                                    + "\nPrice: ₹"
+                                    + roomPrices[i]
+                                    + " per night\n\n"
+                    );
+
+                    found = true;
+                }
+            }
+        }
+
+        if (!found) {
+
+            displayArea.append(
+                    "Sorry, no rooms are available in this category."
+            );
+        }
+    }
+
+    // =====================================================
+    // BOOK ROOM
+    // =====================================================
+
+    void bookRoom() {
+
+        String customerName = nameField.getText().trim();
+        String phone = phoneField.getText().trim();
+
+        String selectedType =
+                roomTypeBox.getSelectedItem().toString();
+
+        if (customerName.isEmpty() ||
+                phone.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter customer name and phone number."
+            );
+
+            return;
+        }
+
+        // Find available room
+
+        String selectedRoom = "";
+        double price = 0;
+
+        for (int i = 0; i < roomNumbers.length; i++) {
+
+            if (roomTypes[i].equals(selectedType)
+                    && !isRoomBooked(roomNumbers[i])) {
+
+                selectedRoom = roomNumbers[i];
+                price = roomPrices[i];
+
+                break;
+            }
+        }
+
+        // No room available
+
+        if (selectedRoom.equals("")) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No rooms are available in this category."
+            );
+
+            return;
+        }
+
+        // Generate booking ID
+
+        String bookingId =
+                "B" + (int)(Math.random() * 9000 + 1000);
+
+        // Payment simulation
+
+        int paymentChoice = JOptionPane.showConfirmDialog(
+                this,
+                "Room Price: ₹" + price
+                        + "\n\nProceed with payment?",
+                "Payment",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (paymentChoice != JOptionPane.YES_OPTION) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Payment cancelled. Booking not completed."
+            );
+
+            return;
+        }
+
+        // Payment successful
+
+        try {
+
+            FileWriter writer =
+                    new FileWriter(fileName, true);
+
+            writer.write(
+                    bookingId + "|" +
+                            customerName + "|" +
+                            phone + "|" +
+                            selectedRoom + "|" +
+                            selectedType + "|" +
+                            price + "|" +
+                            "Paid\n"
+            );
+
+            writer.close();
+
+            displayArea.setText("");
+
+            displayArea.append(
+                    "BOOKING SUCCESSFUL!\n"
+            );
+
+            displayArea.append(
+                    "---------------------------------\n"
+            );
+
+            displayArea.append(
+                    "Booking ID: " + bookingId + "\n"
+            );
+
+            displayArea.append(
+                    "Customer Name: " + customerName + "\n"
+            );
+
+            displayArea.append(
+                    "Phone: " + phone + "\n"
+            );
+
+            displayArea.append(
+                    "Room Number: " + selectedRoom + "\n"
+            );
+
+            displayArea.append(
+                    "Room Category: " + selectedType + "\n"
+            );
+
+            displayArea.append(
+                    "Price: ₹" + price + "\n"
+            );
+
+            displayArea.append(
+                    "Payment Status: Paid\n"
+            );
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Room booked successfully!\n"
+                            + "Booking ID: " + bookingId
+            );
+
+        }
+
+        catch (IOException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Error saving booking."
+            );
+        }
+    }
+
+    // =====================================================
+    // CHECK WHETHER ROOM IS BOOKED
+    // =====================================================
+
+    boolean isRoomBooked(String roomNumber) {
+
+        try {
+
+            File file = new File(fileName);
+
+            if (!file.exists()) {
+                return false;
+            }
+
+            BufferedReader reader =
+                    new BufferedReader(
+                            new FileReader(file)
+                    );
+
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+
+                String[] data = line.split("\\|");
+
+                if (data.length >= 7) {
+
+                    String savedRoom = data[3];
+                    String status = data[6];
+
+                    if (savedRoom.equals(roomNumber)
+                            && status.equals("Paid")) {
+
+                        reader.close();
+
+                        return true;
+                    }
+                }
+            }
+
+            reader.close();
+
+        }
+
+        catch (IOException ex) {
+
+            System.out.println(
+                    "Error reading booking file."
+            );
+        }
+
+        return false;
+    }
+
+    // =====================================================
+    // CANCEL BOOKING
+    // =====================================================
+
+    void cancelBooking() {
+
+        String bookingId =
+                bookingIdField.getText().trim();
+
+        if (bookingId.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter Booking ID."
+            );
+
+            return;
+        }
+
+        File file = new File(fileName);
+
+        if (!file.exists()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No bookings found."
+            );
+
+            return;
+        }
+
+        try {
+
+            BufferedReader reader =
+                    new BufferedReader(
+                            new FileReader(file)
+                    );
+
+            StringBuilder data =
+                    new StringBuilder();
+
+            String line;
+            boolean found = false;
+
+            while ((line = reader.readLine()) != null) {
+
+                String[] parts = line.split("\\|");
+
+                if (parts.length >= 7
+                        && parts[0].equals(bookingId)) {
+
+                    parts[6] = "Cancelled";
+
+                    line = parts[0] + "|" +
+                            parts[1] + "|" +
+                            parts[2] + "|" +
+                            parts[3] + "|" +
+                            parts[4] + "|" +
+                            parts[5] + "|" +
+                            parts[6];
+
+                    found = true;
+                }
+
+                data.append(line);
+                data.append("\n");
+            }
+
+            reader.close();
+
+            FileWriter writer =
+                    new FileWriter(file);
+
+            writer.write(data.toString());
+
+            writer.close();
+
+            if (found) {
+
+                displayArea.setText(
+                        "BOOKING CANCELLED SUCCESSFULLY!\n\n"
+                                + "Booking ID: " + bookingId
+                );
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Booking cancelled successfully."
+                );
+
+            }
+            else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Booking ID not found."
+                );
+            }
+
+        }
+
+        catch (IOException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Error cancelling booking."
+            );
+        }
+    }
+
+    // =====================================================
+    // VIEW BOOKING
+    // =====================================================
+
+    void viewBooking() {
+
+        String bookingId =
+                bookingIdField.getText().trim();
+
+        if (bookingId.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter Booking ID."
+            );
+
+            return;
+        }
+
+        File file = new File(fileName);
+
+        if (!file.exists()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No bookings found."
+            );
+
+            return;
+        }
+
+        try {
+
+            BufferedReader reader =
+                    new BufferedReader(
+                            new FileReader(file)
+                    );
+
+            String line;
+            boolean found = false;
+
+            displayArea.setText("");
+
+            while ((line = reader.readLine()) != null) {
+
+                String[] data = line.split("\\|");
+
+                if (data.length >= 7
+                        && data[0].equals(bookingId)) {
+
+                    displayArea.append(
+                            "BOOKING DETAILS\n"
+                    );
+
+                    displayArea.append(
+                            "---------------------------------\n"
+                    );
+
+                    displayArea.append(
+                            "Booking ID: " + data[0] + "\n"
+                    );
+
+                    displayArea.append(
+                            "Customer Name: " + data[1] + "\n"
+                    );
+
+                    displayArea.append(
+                            "Phone: " + data[2] + "\n"
+                    );
+
+                    displayArea.append(
+                            "Room Number: " + data[3] + "\n"
+                    );
+
+                    displayArea.append(
+                            "Room Category: " + data[4] + "\n"
+                    );
+
+                    displayArea.append(
+                            "Price: ₹" + data[5] + "\n"
+                    );
+
+                    displayArea.append(
+                            "Payment / Booking Status: "
+                                    + data[6] + "\n"
+                    );
+
+                    found = true;
+
+                    break;
+                }
+            }
+
+            reader.close();
+
+            if (!found) {
+
+                displayArea.setText(
+                        "Booking ID not found."
+                );
+            }
+
+        }
+
+        catch (IOException ex) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Error reading booking details."
+            );
+        }
+    }
+
+    // =====================================================
+    // CLEAR FIELDS
+    // =====================================================
+
+    void clearFields() {
+
+        nameField.setText("");
+        phoneField.setText("");
+        bookingIdField.setText("");
+
+        roomTypeBox.setSelectedIndex(0);
+
+        displayArea.setText("");
+    }
+
+    // =====================================================
+    // MAIN METHOD
+    // =====================================================
+
+    public static void main(String[] args) {
+
+        new HotelManagementSystem();
+    }
+}
